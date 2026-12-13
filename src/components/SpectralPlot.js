@@ -188,6 +188,7 @@ const SpectralPlot = ({
   spectralUnits = false,
   albedo = 0.1,
   spectralResolution = 'high',
+  bandMarkers = [],
   selectedPhaseAngle = null,
   spectralLoading = false,
   hazeAbundance = 1.0,
@@ -625,9 +626,22 @@ const SpectralPlot = ({
       borderwidth: 1,
       font: { size: 11, color: '#ccc' }
     },
+    // Vertical lines marking the wavelengths used by the current image (RGB composite or single B&W band)
+    shapes: (bandMarkers || []).map((m) => ({
+      type: 'line',
+      xref: 'x',
+      yref: 'paper',
+      x0: m.wavelength,
+      x1: m.wavelength,
+      y0: 0,
+      y1: 1,
+      line: { color: m.color, width: 2, dash: 'dash' },
+      opacity: 0.85,
+      layer: 'above',
+    })),
     paper_bgcolor: 'rgba(0,0,0,0)',
     plot_bgcolor: 'rgba(26,26,26,1)'
-  }), [hasGasTransmission, spectralUnits]);
+  }), [hasGasTransmission, spectralUnits, bandMarkers]);
 
   if (!spectralData) {
     return (

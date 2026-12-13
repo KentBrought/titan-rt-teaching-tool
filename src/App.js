@@ -1417,6 +1417,27 @@ function App() {
     ? `haze${hazeAbundanceSetting}_methane${methaneImageSetting}`
     : hazeFolderName;
 
+  // Vertical marker lines on the spectral plot showing which wavelengths the current image uses:
+  // color composite -> red/green/blue at the R/G/B bands; black & white -> white at the selected band.
+  const spectralBandMarkers = useMemo(() => {
+    const snapToBand = (um) =>
+      COLOR_CUBE_BAND_CENTERS_UM.reduce(
+        (best, c) => (Math.abs(c - um) < Math.abs(best - um) ? c : best),
+        COLOR_CUBE_BAND_CENTERS_UM[0]
+      );
+    if (imageType === 'monoBand') {
+      const wl = COLOR_CUBE_BAND_CENTERS_UM[monoBandIndex];
+      return Number.isFinite(wl) ? [{ wavelength: wl, color: '#ffffff' }] : [];
+    }
+    const rgbColors = ['#ff4d4d', '#4dff4d', '#4d8cff'];
+    return String(compositeType)
+      .split('_')
+      .map(Number)
+      .filter(Number.isFinite)
+      .slice(0, 3)
+      .map((nominal, i) => ({ wavelength: snapToBand(nominal), color: rgbColors[i] }));
+  }, [imageType, compositeType, monoBandIndex]);
+
   // Processed spectral data for checking if a point has spectral plot data
   const processedSpectralData = useMemo(() => {
     return spectralData ? processSpectralData(spectralData) : null;
@@ -3010,6 +3031,7 @@ function App() {
                                   spectralLoading={loadingSpectral}
                                   hazeAbundance={getHazeAbundanceValue(sliders.hazeAbundance)}
                                   methaneAbundance={getMethaneAbundanceValue(sliders.methaneAbundance)}
+                                  bandMarkers={spectralBandMarkers}
                                 />
                               </Suspense>
                             </ErrorBoundary>
